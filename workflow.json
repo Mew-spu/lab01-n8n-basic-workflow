@@ -1,6 +1,60 @@
 {
-  "_comment": "นักศึกษาต้อง export workflow จาก n8n แล้วแทนที่ไฟล์นี้",
-  "name": "PLACEHOLDER",
-  "nodes": [],
-  "connections": {}
+  "name": "Lab01-Student-Grade-Calculator",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lab01",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b95fa017-06b6-4c06-8819-05186c847fbf",
+      "name": "Webhook",
+      "webhookId": "edbc9a6d-83dc-4766-b64a-6d8a2dec1150"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst input = item.body || item;\n\nconst total = input.scores.reduce((sum, score) => sum + score, 0);\nconst average = Math.round((total / input.scores.length) * 10) / 10;\n\nlet grade;\nif (average >= 80) grade = 'A';\nelse if (average >= 70) grade = 'B';\nelse if (average >= 60) grade = 'C';\nelse if (average >= 50) grade = 'D';\nelse grade = 'F';\n\nconst status = average >= 50 ? 'passed' : 'failed';\n\nreturn [{\n  json: {\n    student_id: input.student_id,\n    name: input.name,\n    total: total,\n    average: average,\n    grade: grade,\n    status: status\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "f5d7cfb0-acce-494b-8eb2-4211bb10b4c9",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "4b403ed1-35ad-49bd-9e50-995712b6d9cd",
+  "meta": {
+    "instanceId": "1fc3dc716dd54547869f2678b56a281bb5812d1c91b2d293cd2611fe51282878"
+  },
+  "id": "vaTXLPRW6offkMNaoORS2",
+  "tags": []
 }
